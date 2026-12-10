@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Masuk — Cycle Time Perilisan</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.78.0/dist/umd/supabase.js"></script>
+</head>
+<body class="min-h-screen bg-slate-100 flex items-center justify-center p-4">
+  <form id="f" class="bg-white w-full max-w-sm rounded-2xl shadow-xl border border-slate-200 p-6 flex flex-col gap-3">
+    <h1 class="text-lg font-bold text-slate-900">Masuk</h1>
+    <input id="email" type="email" required autocomplete="username" placeholder="Email" class="px-3 py-2 text-sm border border-slate-300 rounded-xl" />
+    <input id="pw" type="password" required autocomplete="current-password" placeholder="Kata sandi" class="px-3 py-2 text-sm border border-slate-300 rounded-xl" />
+    <p id="err" class="text-xs text-red-600 hidden"></p>
+    <button id="go" class="px-3 py-2 text-sm font-semibold text-white bg-blue-600 rounded-xl">Masuk</button>
+  </form>
+  <script>
+    // Samakan dengan blok SB di index.html
+    var SB = { url: "https://nstioymxpzmxggykyryi.supabase.co", key: "sb_publishable_HgQKR_qpOgoYQUj1h-wkEA_9YVluG6L" };
+    var sb = window.supabase.createClient(SB.url, SB.key);
+    function show(m) { var e = document.getElementById("err"); e.textContent = m; e.classList.remove("hidden"); }
+    sb.auth.getSession().then(function (r) { if (r.data && r.data.session) location.replace("index.html"); });
+    document.getElementById("f").addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      var b = document.getElementById("go"); b.disabled = true;
+      sb.auth.signInWithPassword({ email: document.getElementById("email").value.trim(), password: document.getElementById("pw").value })
+        .then(function (r) {
+          if (r.error) { b.disabled = false; show(r.error.status === 400 ? "Email atau kata sandi salah." : "Gagal masuk: " + r.error.message); }
+          else location.replace("index.html");
+        });
+    });
+  </script>
+</body>
+</html>
