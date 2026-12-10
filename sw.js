@@ -3,11 +3,11 @@
    - App shell (HTML, manifest, ikon) : precache saat install
    - Navigasi (halaman)               : network-first, fallback cache, lalu offline.html
    - Aset same-origin                 : stale-while-revalidate
-   - CDN (Firebase SDK, Tailwind, font): stale-while-revalidate (runtime cache)
-   - API Firebase (auth/firestore)    : TIDAK di-cache, langsung ke jaringan
+   - CDN (Supabase SDK, Tailwind, font): stale-while-revalidate (runtime cache)
+   - API Supabase (*.supabase.co)      : TIDAK di-cache, langsung ke jaringan
    Naikkan CACHE_VERSION setiap kali file di repo diubah agar cache lama dibuang. */
 
-const CACHE_VERSION = "v1.1.0";
+const CACHE_VERSION = "v2.0.0";
 const SHELL_CACHE = `ct-shell-${CACHE_VERSION}`;
 const RUNTIME_CACHE = `ct-runtime-${CACHE_VERSION}`;
 
@@ -26,23 +26,13 @@ const SHELL_ASSETS = [
 ];
 
 const CDN_HOSTS = [
-  "www.gstatic.com",          // Firebase SDK
+  "cdn.jsdelivr.net",          // Supabase SDK
   "cdn.tailwindcss.com",
   "fonts.googleapis.com",
   "fonts.gstatic.com"
 ];
 
-const NEVER_CACHE_HOSTS = [
-  "identitytoolkit.googleapis.com",
-  "securetoken.googleapis.com",
-  "firestore.googleapis.com",
-  "firebaseinstallations.googleapis.com",
-  "www.google-analytics.com",
-  "region1.google-analytics.com",
-  "www.googletagmanager.com",
-  "apis.google.com",
-  "accounts.google.com"
-];
+const NEVER_CACHE_HOSTS = [];   // API Supabase ditangani di bawah (berdasarkan akhiran host .supabase.co)
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -87,7 +77,7 @@ self.addEventListener("fetch", (event) => {
   if (request.method !== "GET") return;
 
   const url = new URL(request.url);
-  if (NEVER_CACHE_HOSTS.includes(url.hostname)) return;
+  if (NEVER_CACHE_HOSTS.includes(url.hostname) || url.hostname.endsWith(".supabase.co")) return;
 
   // Navigasi halaman
   if (request.mode === "navigate") {
